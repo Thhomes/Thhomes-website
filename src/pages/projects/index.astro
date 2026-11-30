@@ -38,6 +38,14 @@ const proposalEvidence = [
   { stage: 'Material direction', image: '/Images/case-study/material-direction.webp', alt: 'Anonymized material selection page showing timber wall panels', copy: 'Finishes are selected for appearance, performance and their place in the wider composition.' },
   { stage: 'Final proposal', image: '/Images/case-study/final-proposal.webp', alt: 'Anonymized final bedroom interior proposal', copy: 'The resolved proposal brings the spatial, material and functional decisions together.' },
 ];
+
+const documents = [
+  { title: 'Environment presentation', detail: 'Sustainable design · 26 pages · 8.0 MB', href: '/documents/environment-presentation.pdf' },
+  { title: 'Inclusivity portfolio — Tomori', detail: 'Interior design · 76 pages · 10.3 MB', href: '/documents/inclusivity-portfolio-tomori.pdf' },
+  { title: 'O. H. Tomori e-portfolio', detail: 'Architecture design · 35 pages · 5.3 MB', href: '/documents/o-h-tomori-e-portfolio.pdf' },
+  { title: 'Dr Fred interiors', detail: 'Interior renderings · 17 pages · 8.4 MB', href: '/documents/dr-fred-interiors.pdf' },
+  { title: 'Ogbara Bolarinwa portfolio 2025', detail: 'Architecture and interiors · 46 pages · 4.1 MB', href: '/documents/ogbara-bolarinwa-portfolio-2025.pdf' },
+];
 ---
 <BaseLayout title="Selected Projects — TH Homes" description="Selected architecture, proposals and interior design work by TH Homes.">
   <section class="page-hero projects-hero projects-showcase-hero">
@@ -45,7 +53,7 @@ const proposalEvidence = [
     <div class="page-hero-inner"><h1>Architecture and interiors, considered as one.</h1><p>Selected work and design studies spanning buildings, rooms and the details that connect them.</p></div>
   </section>
 
-  <nav class="portfolio-nav" aria-label="Project categories"><div class="section-inner"><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#process">Design process</a></div></nav>
+  <nav class="portfolio-nav" aria-label="Project categories"><div class="section-inner"><a href="#architecture">Architecture</a><a href="#interiors">Interiors</a><a href="#process">Design process</a><a href="#documents">Plans and portfolios</a></div></nav>
 
   <section class="section portfolio-section" id="architecture"><div class="section-inner">
     <div class="portfolio-rail-head" data-reveal><div><h2>Selected architecture.</h2><p>Homes, developments and design studies across different scales and stages.</p></div><div class="rail-controls" data-rail-controls><span class="rail-status" aria-live="polite"><b data-rail-current>1</b> / {architecture.length}</span><button type="button" data-rail-prev aria-label="Previous architecture project" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button><button type="button" data-rail-next aria-label="Next architecture project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button></div></div>
@@ -65,6 +73,18 @@ const proposalEvidence = [
     <div class="section-head" data-reveal><h2>Every proposal has work behind it.</h2><p>Selected anonymized excerpts from separate proposals show how TH Homes develops a brief into coordinated design evidence.</p></div>
     <div class="proposal-evidence">{proposalEvidence.map((item, index) => <figure class="proposal-evidence-item" data-reveal><div class="proposal-evidence-image"><img src={item.image} alt={item.alt} loading="lazy" /></div><figcaption><span>{String(index + 1).padStart(2, '0')}</span><div><h3>{item.stage}</h3><p>{item.copy}</p></div></figcaption></figure>)}</div>
     <p class="proposal-privacy" data-reveal>Customer names, addresses and identifying project details have been removed. Original proposal documents are not published.</p>
+  </div></section>
+
+  <section class="section document-library" id="documents"><div class="section-inner">
+    <div class="section-head" data-reveal><h2>Plans and portfolios, in full.</h2><p>Explore the complete presentations and design portfolios. Each document opens as a PDF in a new tab and can be downloaded from your browser.</p></div>
+    <div class="document-list">
+      {documents.map((document, index) => <a class="document-row" href={document.href} target="_blank" rel="noopener noreferrer" data-reveal>
+        <span class="document-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <span class="document-copy"><strong>{document.title}</strong><small>{document.detail}</small></span>
+        <span class="document-action">View PDF <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
+      </a>)}
+    </div>
+    <p class="document-note" data-reveal>Documents are published as supplied and may include author contact details.</p>
   </div></section>
 
   <section class="cta-band cta-pattern" data-reveal><h2>Planning something of your own?</h2><a class="button" href="/consultation">Start a project</a></section>
