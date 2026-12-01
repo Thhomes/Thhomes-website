@@ -15,3 +15,6 @@ export const portfolioDocuments: readonly PortfolioDocument[] = [
 
 export const pageImagePath = (document: PortfolioDocument, page: number) =>
   `/plan-pages/${document.slug}/page-${String(page).padStart(2, '0')}.jpg`;
+
+export const pageThumbnailPath = (document: PortfolioDocument, page: number) =>
+  `/plan-thumbnails/${document.slug}/page-${String(page).padStart(2, '0')}.jpg`;

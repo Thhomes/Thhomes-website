@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { pageImagePath, portfolioDocuments, type PortfolioDocument } from '../../lib/portfolio-documents';
+import { pageImagePath, pageThumbnailPath, portfolioDocuments, type PortfolioDocument } from '../../lib/portfolio-documents';
 
 export function getStaticPaths() {
   return portfolioDocuments.map((document) => ({ params: { slug: document.slug }, props: { document } }));
@@ -20,11 +20,73 @@ const pages = Array.from({ length: document.pageCount }, (_, index) => index + 1
       <div class="plan-viewer-heading"><h1>{document.title}</h1><p>{document.category}<br />{document.pageCount} pages</p></div>
     </div>
   </section>
-  <nav class="plan-viewer-bar" aria-label="Document viewer information"><div class="section-inner"><span>On-site viewing copy</span><span>No PDF download is provided</span></div></nav>
-  <section class="plan-pages" aria-label={`${document.title} pages`}>
-    {pages.map((page) => <figure class="plan-page" id={`page-${page}`}>
-      <img src={pageImagePath(document, page)} alt={`${document.title}, page ${page} of ${document.pageCount}`} loading={page <= 2 ? 'eager' : 'lazy'} decoding="async" />
-      <figcaption>Page {page} of {document.pageCount}</figcaption>
-    </figure>)}
-  </section>
+  <nav class="plan-viewer-bar" aria-label="Document controls"><div class="section-inner">
+    <span class="plan-viewer-status" aria-live="polite">Page <b data-current-page>1</b> of {document.pageCount}</span>
+    <div class="plan-viewer-buttons">
+      <button type="button" data-previous-page aria-label="Previous page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></button>
+      <button type="button" data-next-page aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></button>
+    </div>
+  </div></nav>
+  <div class="plan-viewer-layout">
+    <aside class="plan-thumbnails" aria-label="Document pages"><div class="plan-thumbnail-list">
+      {pages.map((page) => <a class="plan-thumbnail" href={`#page-${page}`} data-page-link={page} aria-label={`Go to page ${page}`} aria-current={page === 1 ? 'page' : undefined}>
+        <span class="plan-thumbnail-image"><img src={pageThumbnailPath(document, page)} alt="" loading={page <= 6 ? 'eager' : 'lazy'} decoding="async" /></span><span>{page}</span>
+      </a>)}
+    </div></aside>
+    <section class="plan-pages" aria-label={`${document.title} pages`}>
+      {pages.map((page) => <figure class="plan-page" id={`page-${page}`} data-page={page}>
+        <img src={pageImagePath(document, page)} alt={`${document.title}, page ${page} of ${document.pageCount}`} loading={page <= 2 ? 'eager' : 'lazy'} decoding="async" />
+        <figcaption>Page {page} of {document.pageCount}</figcaption>
+      </figure>)}
+    </section>
+  </div>
+  <script>
+    const pageElements = Array.from(document.querySelectorAll<HTMLElement>('[data-page]'));
+    const pageLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-page-link]'));
+    const currentPage = document.querySelector<HTMLElement>('[data-current-page]');
+    const previousPage = document.querySelector<HTMLButtonElement>('[data-previous-page]');
+    const nextPage = document.querySelector<HTMLButtonElement>('[data-next-page]');
+    let activeIndex = 0;
+    let updatePending = false;
+
+    const setActivePage = (index: number) => {
+      if (index === activeIndex && currentPage?.textContent === String(index + 1)) return;
+      activeIndex = index;
+      if (currentPage) currentPage.textContent = String(index + 1);
+      previousPage?.toggleAttribute('disabled', index === 0);
+      nextPage?.toggleAttribute('disabled', index === pageElements.length - 1);
+      pageLinks.forEach((link, linkIndex) => {
+        if (linkIndex === index) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      pageLinks[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+
+    const updateActivePage = () => {
+      updatePending = false;
+      const marker = Math.min(180, innerHeight * 0.28);
+      const index = pageElements.reduce((nearest, page, pageIndex) => {
+        const distance = Math.abs(page.getBoundingClientRect().top - marker);
+        return distance < nearest.distance ? { index: pageIndex, distance } : nearest;
+      }, { index: 0, distance: Number.POSITIVE_INFINITY }).index;
+      setActivePage(index);
+    };
+
+    const requestPageUpdate = () => {
+      if (updatePending) return;
+      updatePending = true;
+      requestAnimationFrame(updateActivePage);
+    };
+
+    const movePage = (direction: -1 | 1) => {
+      const index = Math.min(pageElements.length - 1, Math.max(0, activeIndex + direction));
+      pageElements[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    previousPage?.addEventListener('click', () => movePage(-1));
+    nextPage?.addEventListener('click', () => movePage(1));
+    addEventListener('scroll', requestPageUpdate, { passive: true });
+    addEventListener('resize', requestPageUpdate, { passive: true });
+    updateActivePage();
+  </script>
 </BaseLayout>
