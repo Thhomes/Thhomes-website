@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { pageImagePath, portfolioDocuments, type PortfolioDocument } from '../../lib/portfolio-documents';
+
+export function getStaticPaths() {
+  return portfolioDocuments.map((document) => ({ params: { slug: document.slug }, props: { document } }));
+}
+
+interface Props {
+  document: PortfolioDocument;
+}
+
+const { document } = Astro.props;
+const pages = Array.from({ length: document.pageCount }, (_, index) => index + 1);
+---
+<BaseLayout title={`${document.title} — TH Homes`} description={`Read the ${document.title} portfolio in the TH Homes on-site viewer.`} pageClass="plan-viewer-page">
+  <section class="plan-viewer-hero">
+    <div class="section-inner">
+      <a class="plan-viewer-back" href="/projects#documents"><span aria-hidden="true">←</span> Back to plans and portfolios</a>
+      <div class="plan-viewer-heading"><h1>{document.title}</h1><p>{document.category}<br />{document.pageCount} pages</p></div>
+    </div>
+  </section>
+  <nav class="plan-viewer-bar" aria-label="Document viewer information"><div class="section-inner"><span>On-site viewing copy</span><span>No PDF download is provided</span></div></nav>
+  <section class="plan-pages" aria-label={`${document.title} pages`}>
+    {pages.map((page) => <figure class="plan-page" id={`page-${page}`}>
+      <img src={pageImagePath(document, page)} alt={`${document.title}, page ${page} of ${document.pageCount}`} loading={page <= 2 ? 'eager' : 'lazy'} decoding="async" />
+      <figcaption>Page {page} of {document.pageCount}</figcaption>
+    </figure>)}
+  </section>
+</BaseLayout>
